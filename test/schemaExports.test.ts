@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test"
-import * as root from "@adaptive-ds/google-search-console-client"
+import * as root from "@adaptive-ds/gscc"
 import * as sourceRoot from "../src/index.js"
 import * as searchAnalytics from "../src/searchAnalytics/index.js"
 import * as searchAnalyticsSchemas from "../src/searchAnalytics/schemas/index.js"

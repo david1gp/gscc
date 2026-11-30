@@ -139,7 +139,7 @@ describe("Google Search Console OAuth authorization primitives", () => {
   })
 
   it("persists pending state and credentials with private, atomic files", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "google-search-console-oauth-"))
+    const directory = await mkdtemp(join(tmpdir(), "gscc-oauth-"))
     const pendingPath = join(directory, "state/pending.json")
     const credentialsPath = join(directory, "config/credentials.json")
 
@@ -209,7 +209,7 @@ describe("Google Search Console OAuth authorization primitives", () => {
   })
 
   it("rejects malformed, symlinked, and non-regular pending state files", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "google-search-console-oauth-"))
+    const directory = await mkdtemp(join(tmpdir(), "gscc-oauth-"))
     const pendingPath = join(directory, "pending.json")
     const targetPath = join(directory, "target.json")
     const directoryPath = join(directory, "pending-directory")
@@ -244,7 +244,7 @@ describe("Google Search Console OAuth authorization primitives", () => {
   })
 
   it("rejects malformed existing credentials without replacing them", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "google-search-console-oauth-"))
+    const directory = await mkdtemp(join(tmpdir(), "gscc-oauth-"))
     const credentialsPath = join(directory, "credentials.json")
 
     try {
@@ -262,7 +262,7 @@ describe("Google Search Console OAuth authorization primitives", () => {
   })
 
   it("expires pending state after fifteen minutes and removes it before completion", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "google-search-console-oauth-"))
+    const directory = await mkdtemp(join(tmpdir(), "gscc-oauth-"))
     const pendingPath = join(directory, "pending.json")
     const credentialsPath = join(directory, "credentials.json")
     const expiredState = {
@@ -352,7 +352,7 @@ describe("Google Search Console OAuth authorization primitives", () => {
   })
 
   it("completes a code exchange, preserves omitted refresh tokens, and cleans up only after success", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "google-search-console-oauth-"))
+    const directory = await mkdtemp(join(tmpdir(), "gscc-oauth-"))
     const pendingPath = join(directory, "pending.json")
     const credentialsPath = join(directory, "credentials.json")
     const pendingState = {
@@ -408,7 +408,7 @@ describe("Google Search Console OAuth authorization primitives", () => {
   })
 
   it("does not complete a pending flow for a different selected profile", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "google-search-console-oauth-"))
+    const directory = await mkdtemp(join(tmpdir(), "gscc-oauth-"))
     const pendingPath = join(directory, "profiles/work/.oauth-pending.json")
     const credentialsPath = join(directory, "profiles/work/credentials.json")
     const pendingState = {
@@ -446,7 +446,7 @@ describe("Google Search Console OAuth authorization primitives", () => {
   })
 
   it("keeps pending state for invalid callbacks and exchange failures, but removes terminal provider errors and scope failures", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "google-search-console-oauth-"))
+    const directory = await mkdtemp(join(tmpdir(), "gscc-oauth-"))
     const pendingPath = join(directory, "pending.json")
     const credentialsPath = join(directory, "credentials.json")
     const pendingState = {

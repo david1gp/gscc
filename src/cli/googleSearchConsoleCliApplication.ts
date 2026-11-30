@@ -7,7 +7,7 @@ import type { GoogleSearchConsoleCommandContext } from "./googleSearchConsoleCom
 export const googleSearchConsoleCliApplication = buildApplication<GoogleSearchConsoleCommandContext>(
   googleSearchConsoleCliRouteMap,
   {
-    name: "google-search-console",
+    name: "gscc",
     scanner: {
       caseStyle: "allow-kebab-for-camel",
     },

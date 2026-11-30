@@ -1,9 +1,9 @@
 {
-  "name": "@adaptive-ds/google-search-console-client",
+  "name": "@adaptive-ds/gscc",
   "version": "0.5.0",
   "description": "TypeScript Result-based API client for Google Search Console API. Type-safe, Valibot-validated, and modern.",
   "keywords": [
-    "google-search-console",
+    "gscc",
     "gsc",
     "search-console",
     "seo",
@@ -13,13 +13,13 @@
     "result",
     "valibot"
   ],
-  "homepage": "https://github.com/david1gp/google-search-console-client",
+  "homepage": "https://github.com/david1gp/gscc",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/david1gp/google-search-console-client.git"
+    "url": "git+https://github.com/david1gp/gscc.git"
   },
   "bugs": {
-    "url": "https://github.com/david1gp/google-search-console-client/issues"
+    "url": "https://github.com/david1gp/gscc/issues"
   },
   "license": "MIT",
   "type": "module",
@@ -27,7 +27,7 @@
   "main": "dist/index.js",
   "types": "./dist/index.d.ts",
   "bin": {
-    "google-search-console": "./dist/cli.js"
+    "gscc": "./dist/cli.js"
   },
   "scripts": {
     "dev": "bun test --watch",

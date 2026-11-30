@@ -45,10 +45,10 @@ describe("Google Search Console CLI", () => {
 
     const rendered = JSON.parse(result.stdout).data as string
     expect(rendered).toContain(`${packageVersion}\n`)
-    expect(rendered).toContain(`user agent: @adaptive-ds/google-search-console-client/${packageVersion}`)
+    expect(rendered).toContain(`user agent: @adaptive-ds/gscc/${packageVersion}`)
     expect(rendered).toContain("description: TypeScript Result-based API client for Google Search Console API.")
     expect(rendered).toContain("license: MIT")
-    expect(rendered).toContain("project: https://github.com/david1gp/google-search-console-client")
+    expect(rendered).toContain("project: https://github.com/david1gp/gscc")
     expect(rendered).toContain("installation type: development checkout")
     expect(rendered).toContain(`runtime: bun ${Bun.version}`)
     expect(rendered).toContain("runtime requirements: unavailable")
@@ -58,8 +58,8 @@ describe("Google Search Console CLI", () => {
   })
 
   it("loads validated credentials with flag, environment, and env-file precedence", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "google-search-console-cli-"))
-    const credentialsDirectory = join(directory, ".config/google-search-console")
+    const directory = await mkdtemp(join(tmpdir(), "gscc-cli-"))
+    const credentialsDirectory = join(directory, ".config/gscc")
     const envFile = join(directory, ".env")
     await mkdir(credentialsDirectory, { recursive: true })
     await writeFile(
@@ -71,21 +71,15 @@ describe("Google Search Console CLI", () => {
         urlInspectionBaseUrl: "https://json-inspection.example.test",
       }),
     )
-    await writeFile(
-      envFile,
-      [
-        "GOOGLE_SEARCH_CONSOLE_ACCESS_TOKEN=file-token",
-        "GOOGLE_SEARCH_CONSOLE_BASE_URL=https://file.example.test",
-      ].join("\n"),
-    )
+    await writeFile(envFile, ["GSCC_ACCESS_TOKEN=file-token", "GSCC_BASE_URL=https://file.example.test"].join("\n"))
 
     try {
       const result = await googleSearchConsoleCliConfigCreate({
         accessToken: "flag-token",
         env: {
           HOME: directory,
-          GOOGLE_SEARCH_CONSOLE_ACCESS_TOKEN: "environment-token",
-          GOOGLE_SEARCH_CONSOLE_MOBILE_FRIENDLY_API_KEY: "environment-key",
+          GSCC_ACCESS_TOKEN: "environment-token",
+          GSCC_MOBILE_FRIENDLY_API_KEY: "environment-key",
         },
         envFile,
       })
@@ -104,7 +98,7 @@ describe("Google Search Console CLI", () => {
   })
 
   it("loads nested OAuth credentials from JSON and applies the default token URL", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "google-search-console-cli-"))
+    const directory = await mkdtemp(join(tmpdir(), "gscc-cli-"))
     const credentialsFile = join(directory, "credentials.json")
     await writeFile(
       credentialsFile,
@@ -119,7 +113,7 @@ describe("Google Search Console CLI", () => {
 
     try {
       const result = await googleSearchConsoleCliConfigCreate({
-        env: { GOOGLE_SEARCH_CONSOLE_CREDENTIALS_FILE: credentialsFile },
+        env: { GSCC_CREDENTIALS_FILE: credentialsFile },
       })
       expect(result).toEqual({
         success: true,
@@ -140,7 +134,7 @@ describe("Google Search Console CLI", () => {
   })
 
   it("loads flat Google authorized-user OAuth credentials from JSON", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "google-search-console-cli-"))
+    const directory = await mkdtemp(join(tmpdir(), "gscc-cli-"))
     const credentialsFile = join(directory, "credentials.json")
     await writeFile(
       credentialsFile,
@@ -154,7 +148,7 @@ describe("Google Search Console CLI", () => {
 
     try {
       const result = await googleSearchConsoleCliConfigCreate({
-        env: { GOOGLE_SEARCH_CONSOLE_CREDENTIALS_FILE: credentialsFile },
+        env: { GSCC_CREDENTIALS_FILE: credentialsFile },
       })
       expect(result).toEqual({
         success: true,
@@ -175,7 +169,7 @@ describe("Google Search Console CLI", () => {
   })
 
   it("merges partial nested OAuth credentials with flat authorized-user fields", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "google-search-console-cli-"))
+    const directory = await mkdtemp(join(tmpdir(), "gscc-cli-"))
     const credentialsFile = join(directory, "credentials.json")
     await writeFile(
       credentialsFile,
@@ -193,7 +187,7 @@ describe("Google Search Console CLI", () => {
 
     try {
       const result = await googleSearchConsoleCliConfigCreate({
-        env: { GOOGLE_SEARCH_CONSOLE_CREDENTIALS_FILE: credentialsFile },
+        env: { GSCC_CREDENTIALS_FILE: credentialsFile },
       })
       expect(result).toMatchObject({
         success: true,
@@ -212,7 +206,7 @@ describe("Google Search Console CLI", () => {
   })
 
   it("uses a static access token when OAuth credentials are partial", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "google-search-console-cli-"))
+    const directory = await mkdtemp(join(tmpdir(), "gscc-cli-"))
     const credentialsFile = join(directory, "credentials.json")
     await writeFile(
       credentialsFile,
@@ -224,7 +218,7 @@ describe("Google Search Console CLI", () => {
 
     try {
       const result = await googleSearchConsoleCliConfigCreate({
-        env: { GOOGLE_SEARCH_CONSOLE_CREDENTIALS_FILE: credentialsFile },
+        env: { GSCC_CREDENTIALS_FILE: credentialsFile },
       })
       expect(result).toMatchObject({
         success: true,
@@ -239,24 +233,24 @@ describe("Google Search Console CLI", () => {
   })
 
   it("loads OAuth credentials from direct environment and dotenv values", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "google-search-console-cli-"))
+    const directory = await mkdtemp(join(tmpdir(), "gscc-cli-"))
     const envFile = join(directory, ".env")
     await writeFile(
       envFile,
       [
-        "GOOGLE_SEARCH_CONSOLE_OAUTH_CLIENT_ID=dotenv-client-id",
-        "GOOGLE_SEARCH_CONSOLE_OAUTH_CLIENT_SECRET=dotenv-client-secret",
-        "GOOGLE_SEARCH_CONSOLE_OAUTH_REFRESH_TOKEN=dotenv-refresh-token",
+        "GSCC_OAUTH_CLIENT_ID=dotenv-client-id",
+        "GSCC_OAUTH_CLIENT_SECRET=dotenv-client-secret",
+        "GSCC_OAUTH_REFRESH_TOKEN=dotenv-refresh-token",
       ].join("\n"),
     )
 
     try {
       const directResult = await googleSearchConsoleCliConfigCreate({
         env: {
-          GOOGLE_SEARCH_CONSOLE_OAUTH_CLIENT_ID: "environment-client-id",
-          GOOGLE_SEARCH_CONSOLE_OAUTH_CLIENT_SECRET: "environment-client-secret",
-          GOOGLE_SEARCH_CONSOLE_OAUTH_REFRESH_TOKEN: "environment-refresh-token",
-          GOOGLE_SEARCH_CONSOLE_OAUTH_TOKEN_URL: "https://oauth.example.test/token",
+          GSCC_OAUTH_CLIENT_ID: "environment-client-id",
+          GSCC_OAUTH_CLIENT_SECRET: "environment-client-secret",
+          GSCC_OAUTH_REFRESH_TOKEN: "environment-refresh-token",
+          GSCC_OAUTH_TOKEN_URL: "https://oauth.example.test/token",
         },
       })
       expect(directResult).toMatchObject({
@@ -289,7 +283,7 @@ describe("Google Search Console CLI", () => {
   })
 
   it("gives direct process-environment OAuth values precedence over dotenv and JSON", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "google-search-console-cli-"))
+    const directory = await mkdtemp(join(tmpdir(), "gscc-cli-"))
     const credentialsFile = join(directory, "credentials.json")
     const envFile = join(directory, ".env")
     await writeFile(
@@ -305,21 +299,21 @@ describe("Google Search Console CLI", () => {
     await writeFile(
       envFile,
       [
-        "GOOGLE_SEARCH_CONSOLE_OAUTH_CLIENT_ID=dotenv-client-id",
-        "GOOGLE_SEARCH_CONSOLE_OAUTH_CLIENT_SECRET=dotenv-client-secret",
-        "GOOGLE_SEARCH_CONSOLE_OAUTH_REFRESH_TOKEN=dotenv-refresh-token",
-        "GOOGLE_SEARCH_CONSOLE_OAUTH_TOKEN_URL=https://dotenv.example.test/token",
+        "GSCC_OAUTH_CLIENT_ID=dotenv-client-id",
+        "GSCC_OAUTH_CLIENT_SECRET=dotenv-client-secret",
+        "GSCC_OAUTH_REFRESH_TOKEN=dotenv-refresh-token",
+        "GSCC_OAUTH_TOKEN_URL=https://dotenv.example.test/token",
       ].join("\n"),
     )
 
     try {
       const result = await googleSearchConsoleCliConfigCreate({
         env: {
-          GOOGLE_SEARCH_CONSOLE_CREDENTIALS_FILE: credentialsFile,
-          GOOGLE_SEARCH_CONSOLE_OAUTH_CLIENT_ID: "environment-client-id",
-          GOOGLE_SEARCH_CONSOLE_OAUTH_CLIENT_SECRET: "environment-client-secret",
-          GOOGLE_SEARCH_CONSOLE_OAUTH_REFRESH_TOKEN: "environment-refresh-token",
-          GOOGLE_SEARCH_CONSOLE_OAUTH_TOKEN_URL: "https://environment.example.test/token",
+          GSCC_CREDENTIALS_FILE: credentialsFile,
+          GSCC_OAUTH_CLIENT_ID: "environment-client-id",
+          GSCC_OAUTH_CLIENT_SECRET: "environment-client-secret",
+          GSCC_OAUTH_REFRESH_TOKEN: "environment-refresh-token",
+          GSCC_OAUTH_TOKEN_URL: "https://environment.example.test/token",
         },
         envFile,
       })
@@ -340,8 +334,8 @@ describe("Google Search Console CLI", () => {
   })
 
   it("loads credentials from the default path", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "google-search-console-cli-"))
-    const credentialsDirectory = join(directory, ".config/google-search-console")
+    const directory = await mkdtemp(join(tmpdir(), "gscc-cli-"))
+    const credentialsDirectory = join(directory, ".config/gscc")
     await mkdir(credentialsDirectory, { recursive: true })
     await writeFile(
       join(credentialsDirectory, "credentials.json"),
@@ -368,8 +362,8 @@ describe("Google Search Console CLI", () => {
   })
 
   it("selects a validated named profile without changing credential precedence", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "google-search-console-cli-"))
-    const profileCredentialsDirectory = join(directory, ".config/google-search-console/profiles/work")
+    const directory = await mkdtemp(join(tmpdir(), "gscc-cli-"))
+    const profileCredentialsDirectory = join(directory, ".config/gscc/profiles/work")
     const explicitCredentialsFile = join(directory, "explicit-credentials.json")
     await mkdir(profileCredentialsDirectory, { recursive: true })
     await writeFile(
@@ -394,7 +388,7 @@ describe("Google Search Console CLI", () => {
 
       const explicitResult = await googleSearchConsoleCliConfigCreate({
         profile: "work",
-        env: { HOME: directory, GOOGLE_SEARCH_CONSOLE_CREDENTIALS_FILE: explicitCredentialsFile },
+        env: { HOME: directory, GSCC_CREDENTIALS_FILE: explicitCredentialsFile },
       })
       expect(explicitResult).toMatchObject({ success: true, data: { accessToken: "explicit-token" } })
 
@@ -406,8 +400,8 @@ describe("Google Search Console CLI", () => {
   })
 
   it("loads credentials from the USERPROFILE default path when HOME is absent", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "google-search-console-cli-"))
-    const credentialsDirectory = join(directory, ".config/google-search-console")
+    const directory = await mkdtemp(join(tmpdir(), "gscc-cli-"))
+    const credentialsDirectory = join(directory, ".config/gscc")
     await mkdir(credentialsDirectory, { recursive: true })
     await writeFile(
       join(credentialsDirectory, "credentials.json"),
@@ -429,8 +423,8 @@ describe("Google Search Console CLI", () => {
     }
   })
 
-  it("loads credentials from GOOGLE_SEARCH_CONSOLE_CREDENTIALS_FILE", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "google-search-console-cli-"))
+  it("loads credentials from GSCC_CREDENTIALS_FILE", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "gscc-cli-"))
     const credentialsFile = join(directory, "credentials.json")
     await writeFile(
       credentialsFile,
@@ -439,7 +433,7 @@ describe("Google Search Console CLI", () => {
 
     try {
       const result = await googleSearchConsoleCliConfigCreate({
-        env: { GOOGLE_SEARCH_CONSOLE_CREDENTIALS_FILE: credentialsFile },
+        env: { GSCC_CREDENTIALS_FILE: credentialsFile },
       })
       expect(result).toEqual({
         success: true,
@@ -455,11 +449,11 @@ describe("Google Search Console CLI", () => {
   })
 
   it("ignores a missing implicit default credentials file", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "google-search-console-cli-"))
+    const directory = await mkdtemp(join(tmpdir(), "gscc-cli-"))
 
     try {
       const result = await googleSearchConsoleCliConfigCreate({
-        env: { HOME: directory, GOOGLE_SEARCH_CONSOLE_ACCESS_TOKEN: "environment-token" },
+        env: { HOME: directory, GSCC_ACCESS_TOKEN: "environment-token" },
       })
       expect(result).toEqual({
         success: true,
@@ -475,16 +469,16 @@ describe("Google Search Console CLI", () => {
   })
 
   it("rejects invalid explicit and existing default credentials files", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "google-search-console-cli-"))
+    const directory = await mkdtemp(join(tmpdir(), "gscc-cli-"))
     const explicitCredentialsFile = join(directory, "explicit-credentials.json")
-    const defaultCredentialsDirectory = join(directory, ".config/google-search-console")
+    const defaultCredentialsDirectory = join(directory, ".config/gscc")
     await writeFile(explicitCredentialsFile, "{")
     await mkdir(defaultCredentialsDirectory, { recursive: true })
     await writeFile(join(defaultCredentialsDirectory, "credentials.json"), "{}")
 
     try {
       const explicitResult = await googleSearchConsoleCliConfigCreate({
-        env: { GOOGLE_SEARCH_CONSOLE_CREDENTIALS_FILE: explicitCredentialsFile },
+        env: { GSCC_CREDENTIALS_FILE: explicitCredentialsFile },
       })
       expect(explicitResult).toMatchObject({
         success: false,
@@ -506,7 +500,7 @@ describe("Google Search Console CLI", () => {
   })
 
   it("rejects incomplete OAuth credentials without exposing secrets in errors", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "google-search-console-cli-"))
+    const directory = await mkdtemp(join(tmpdir(), "gscc-cli-"))
     const nestedCredentialsFile = join(directory, "nested-credentials.json")
     const flatCredentialsFile = join(directory, "flat-credentials.json")
     const nestedSecret = "nested-client-secret-that-must-not-leak"
@@ -526,14 +520,14 @@ describe("Google Search Console CLI", () => {
 
     try {
       const nestedResult = await googleSearchConsoleCliConfigCreate({
-        env: { GOOGLE_SEARCH_CONSOLE_CREDENTIALS_FILE: nestedCredentialsFile },
+        env: { GSCC_CREDENTIALS_FILE: nestedCredentialsFile },
       })
       expect(nestedResult.success).toBe(false)
       expect(JSON.stringify(nestedResult)).not.toContain(nestedSecret)
       expect(JSON.stringify(nestedResult)).not.toContain(nestedRefreshToken)
 
       const flatResult = await googleSearchConsoleCliConfigCreate({
-        env: { GOOGLE_SEARCH_CONSOLE_CREDENTIALS_FILE: flatCredentialsFile },
+        env: { GSCC_CREDENTIALS_FILE: flatCredentialsFile },
       })
       expect(flatResult.success).toBe(false)
       expect(JSON.stringify(flatResult)).not.toContain(flatSecret)
@@ -543,8 +537,8 @@ describe("Google Search Console CLI", () => {
       const environmentRefreshToken = "environment-refresh-token-that-must-not-leak"
       const environmentResult = await googleSearchConsoleCliConfigCreate({
         env: {
-          GOOGLE_SEARCH_CONSOLE_OAUTH_CLIENT_SECRET: environmentSecret,
-          GOOGLE_SEARCH_CONSOLE_OAUTH_REFRESH_TOKEN: environmentRefreshToken,
+          GSCC_OAUTH_CLIENT_SECRET: environmentSecret,
+          GSCC_OAUTH_REFRESH_TOKEN: environmentRefreshToken,
         },
       })
       expect(environmentResult.success).toBe(false)
@@ -569,7 +563,7 @@ describe("Google Search Console CLI", () => {
       const result = await googleSearchConsoleCliRunResult(
         ["sites", "list", "--access-token", "flag-token", "--base-url", `http://127.0.0.1:${server.port}`],
         {
-          GOOGLE_SEARCH_CONSOLE_ACCESS_TOKEN: "environment-token",
+          GSCC_ACCESS_TOKEN: "environment-token",
         },
       )
       expect(result.exitCode).toBe(0)
@@ -582,8 +576,8 @@ describe("Google Search Console CLI", () => {
   })
 
   it("accepts --profile on regular commands and loads the named credentials", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "google-search-console-cli-"))
-    const profileCredentialsDirectory = join(directory, ".config/google-search-console/profiles/work")
+    const directory = await mkdtemp(join(tmpdir(), "gscc-cli-"))
+    const profileCredentialsDirectory = join(directory, ".config/gscc/profiles/work")
     const authorization = { value: null as string | null }
     const server = Bun.serve({
       port: 0,
@@ -624,7 +618,7 @@ describe("Google Search Console CLI", () => {
 
     const invalid = await googleSearchConsoleCliRunResult(
       ["search-analytics", "query", "https://example.com/", "2026-08-01", "2026-08-02", "--start-row", "not-a-number"],
-      { GOOGLE_SEARCH_CONSOLE_ACCESS_TOKEN: "token" },
+      { GSCC_ACCESS_TOKEN: "token" },
     )
     expect(invalid.exitCode).toBe(1)
     expect(invalid.stdout).toBe("")

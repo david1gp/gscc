@@ -1,11 +1,11 @@
 import { describe, expect, it } from "bun:test"
-import * as root from "@adaptive-ds/google-search-console-client"
-import * as domainOnboarding from "@adaptive-ds/google-search-console-client/domainOnboarding"
-import * as mobileFriendlyTest from "@adaptive-ds/google-search-console-client/mobileFriendlyTest"
-import * as searchAnalytics from "@adaptive-ds/google-search-console-client/searchAnalytics"
-import * as sitemaps from "@adaptive-ds/google-search-console-client/sitemaps"
-import * as sites from "@adaptive-ds/google-search-console-client/sites"
-import * as urlInspection from "@adaptive-ds/google-search-console-client/urlInspection"
+import * as root from "@adaptive-ds/gscc"
+import * as domainOnboarding from "@adaptive-ds/gscc/domainOnboarding"
+import * as mobileFriendlyTest from "@adaptive-ds/gscc/mobileFriendlyTest"
+import * as searchAnalytics from "@adaptive-ds/gscc/searchAnalytics"
+import * as sitemaps from "@adaptive-ds/gscc/sitemaps"
+import * as sites from "@adaptive-ds/gscc/sites"
+import * as urlInspection from "@adaptive-ds/gscc/urlInspection"
 
 describe("package endpoint exports", () => {
   it("resolves each bare endpoint import to its emitted module", () => {

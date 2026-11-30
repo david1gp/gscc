@@ -21,7 +21,7 @@ describe("Search Console site onboarding command", () => {
   })
 
   it("onboards a domain using CLOUDFLARE_API_TOKEN from the env file", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "google-search-console-cli-onboard-"))
+    const directory = await mkdtemp(join(tmpdir(), "gscc-cli-onboard-"))
     const envFile = join(directory, ".env")
     await writeFile(envFile, "CLOUDFLARE_API_TOKEN=cloudflare-token\n")
     const originalFetch = globalThis.fetch

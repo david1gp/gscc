@@ -11,8 +11,8 @@ export async function googleSearchConsoleCliProfileNamesResolve(
 ): Promise<Result<readonly string[]>> {
   const op = "googleSearchConsoleCliProfileNamesResolve"
   const environmentValues = environment ?? process.env
-  if (environmentValues.GOOGLE_SEARCH_CONSOLE_CREDENTIALS_FILE !== undefined) {
-    return createResultError(op, "Cannot use --all-profiles with GOOGLE_SEARCH_CONSOLE_CREDENTIALS_FILE")
+  if (environmentValues.GSCC_CREDENTIALS_FILE !== undefined) {
+    return createResultError(op, "Cannot use --all-profiles with GSCC_CREDENTIALS_FILE")
   }
 
   const defaultPathResult = googleSearchConsoleCliProfileCredentialsFilePathResolve(

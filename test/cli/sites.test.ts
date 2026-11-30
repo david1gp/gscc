@@ -18,8 +18,8 @@ describe("Sites CLI commands", () => {
   })
 
   it("aggregates sites in default-first profile order and preserves permission levels", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "google-search-console-cli-sites-"))
-    const credentialsRoot = join(directory, ".config/google-search-console")
+    const directory = await mkdtemp(join(tmpdir(), "gscc-cli-sites-"))
+    const credentialsRoot = join(directory, ".config/gscc")
     const profilesRoot = join(credentialsRoot, "profiles")
     const serverRequests: string[] = []
     await mkdir(join(profilesRoot, "work"), { recursive: true })
@@ -74,7 +74,7 @@ describe("Sites CLI commands", () => {
   })
 
   it("rejects ambiguous all-profile selections and an empty profile set", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "google-search-console-cli-sites-"))
+    const directory = await mkdtemp(join(tmpdir(), "gscc-cli-sites-"))
 
     try {
       const selectedProfileResult = await googleSearchConsoleCliRunResult(
@@ -103,20 +103,20 @@ describe("Sites CLI commands", () => {
   })
 
   it("rejects the legacy credentials-file environment override for all-profile listing", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "google-search-console-cli-sites-"))
+    const directory = await mkdtemp(join(tmpdir(), "gscc-cli-sites-"))
     const credentialsFile = join(directory, "credentials.json")
     await writeFile(credentialsFile, JSON.stringify({ accessToken: "token" }))
 
     try {
       const result = await googleSearchConsoleCliRunResult(["sites", "list", "--all-profiles"], {
         HOME: directory,
-        GOOGLE_SEARCH_CONSOLE_CREDENTIALS_FILE: credentialsFile,
+        GSCC_CREDENTIALS_FILE: credentialsFile,
       })
       expect(result.exitCode).toBe(1)
       expect(JSON.parse(result.stderr)).toMatchObject({
         success: false,
         op: "sitesListAllProfiles",
-        errorMessage: "Cannot use --all-profiles with GOOGLE_SEARCH_CONSOLE_CREDENTIALS_FILE",
+        errorMessage: "Cannot use --all-profiles with GSCC_CREDENTIALS_FILE",
       })
     } finally {
       await rm(directory, { force: true, recursive: true })
@@ -124,8 +124,8 @@ describe("Sites CLI commands", () => {
   })
 
   it("attributes a profile configuration failure in all-profile errors", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "google-search-console-cli-sites-"))
-    const credentialsRoot = join(directory, ".config/google-search-console")
+    const directory = await mkdtemp(join(tmpdir(), "gscc-cli-sites-"))
+    const credentialsRoot = join(directory, ".config/gscc")
     const brokenProfileRoot = join(credentialsRoot, "profiles/broken")
     await mkdir(brokenProfileRoot, { recursive: true })
     await writeFile(join(credentialsRoot, "credentials.json"), JSON.stringify({ accessToken: "default-token" }))

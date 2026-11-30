@@ -1,18 +1,18 @@
-# @adaptive-ds/google-search-console-client
+# @adaptive-ds/gscc
 
 Validated TypeScript client and JSON CLI for the **Google Search Console API**. Library operations return `Result<T>` and validate inputs and responses with Valibot.
 
 ## Installation
 
 ```bash
-bun add @adaptive-ds/google-search-console-client @adaptive-ds/result valibot
+bun add @adaptive-ds/gscc @adaptive-ds/result valibot
 ```
 
 ```bash
-npm install @adaptive-ds/google-search-console-client @adaptive-ds/result valibot
+npm install @adaptive-ds/gscc @adaptive-ds/result valibot
 ```
 
-The package also installs the `google-search-console` executable and its CLI runtime dependency.
+The package also installs the `gscc` executable and its CLI runtime dependency.
 
 ## Authentication
 
@@ -26,10 +26,10 @@ The library accepts separate credentials for Google's OAuth and API-key authenti
 import {
   googleSearchConsoleClientCreate,
   searchAnalyticsQuery,
-} from "@adaptive-ds/google-search-console-client"
+} from "@adaptive-ds/gscc"
 
 const clientResult = googleSearchConsoleClientCreate({
-  accessToken: process.env.GOOGLE_SEARCH_CONSOLE_ACCESS_TOKEN,
+  accessToken: process.env.GSCC_ACCESS_TOKEN,
 })
 
 if (!clientResult.success) {
@@ -56,7 +56,7 @@ console.log(result.data.rows)
 For a non-interactive refresh-token client, configure OAuth instead of `accessToken`:
 
 ```typescript
-import { googleSearchConsoleClientCreate } from "@adaptive-ds/google-search-console-client"
+import { googleSearchConsoleClientCreate } from "@adaptive-ds/gscc"
 
 const requiredEnvironmentVariable = (name: string): string => {
   const value = process.env[name]
@@ -66,11 +66,11 @@ const requiredEnvironmentVariable = (name: string): string => {
 
 const clientResult = googleSearchConsoleClientCreate({
   oauth: {
-    clientId: requiredEnvironmentVariable("GOOGLE_SEARCH_CONSOLE_OAUTH_CLIENT_ID"),
-    clientSecret: requiredEnvironmentVariable("GOOGLE_SEARCH_CONSOLE_OAUTH_CLIENT_SECRET"),
-    refreshToken: requiredEnvironmentVariable("GOOGLE_SEARCH_CONSOLE_OAUTH_REFRESH_TOKEN"),
+    clientId: requiredEnvironmentVariable("GSCC_OAUTH_CLIENT_ID"),
+    clientSecret: requiredEnvironmentVariable("GSCC_OAUTH_CLIENT_SECRET"),
+    refreshToken: requiredEnvironmentVariable("GSCC_OAUTH_REFRESH_TOKEN"),
     // Optional; defaults to https://oauth2.googleapis.com/token.
-    tokenUrl: process.env.GOOGLE_SEARCH_CONSOLE_OAUTH_TOKEN_URL,
+    tokenUrl: process.env.GSCC_OAUTH_TOKEN_URL,
   },
 })
 ```
@@ -84,49 +84,49 @@ When `oauth` is used, the client exchanges the refresh token for a bearer token 
 After installation, credentials can be supplied by flags, environment variables, or a dotenv-style file:
 
 ```bash
-export GOOGLE_SEARCH_CONSOLE_ACCESS_TOKEN="oauth-token"
-google-search-console sites list
-google-search-console search-analytics query https://example.com/ 2026-08-01 2026-08-15 --dimensions query,page
+export GSCC_ACCESS_TOKEN="oauth-token"
+gscc sites list
+gscc search-analytics query https://example.com/ 2026-08-01 2026-08-15 --dimensions query,page
 ```
 
 Credential and configuration options:
 
-- `--access-token`, `GOOGLE_SEARCH_CONSOLE_ACCESS_TOKEN`, or `GOOGLE_ACCESS_TOKEN`
-- `--mobile-friendly-api-key` (or compatibility alias `--api-key`), `GOOGLE_SEARCH_CONSOLE_MOBILE_FRIENDLY_API_KEY`, `GOOGLE_SEARCH_CONSOLE_API_KEY`, or `GOOGLE_API_KEY`
+- `--access-token`, `GSCC_ACCESS_TOKEN`, or `GOOGLE_ACCESS_TOKEN`
+- `--mobile-friendly-api-key` (or compatibility alias `--api-key`), `GSCC_MOBILE_FRIENDLY_API_KEY`, `GSCC_API_KEY`, or `GOOGLE_API_KEY`
 - `--env-file <path>` to load either credential from a dotenv-style file
 - `CLOUDFLARE_API_TOKEN` for `sites onboard` (also read from `--env-file`)
-- `--base-url <url>` / `GOOGLE_SEARCH_CONSOLE_BASE_URL` and `--url-inspection-base-url <url>` / `GOOGLE_SEARCH_CONSOLE_URL_INSPECTION_BASE_URL` for endpoint testing
-- `GOOGLE_SEARCH_CONSOLE_OAUTH_CLIENT_ID`, `GOOGLE_SEARCH_CONSOLE_OAUTH_CLIENT_SECRET`, `GOOGLE_SEARCH_CONSOLE_OAUTH_REFRESH_TOKEN`, and optional `GOOGLE_SEARCH_CONSOLE_OAUTH_TOKEN_URL` for refresh-token OAuth
+- `--base-url <url>` / `GSCC_BASE_URL` and `--url-inspection-base-url <url>` / `GSCC_URL_INSPECTION_BASE_URL` for endpoint testing
+- `GSCC_OAUTH_CLIENT_ID`, `GSCC_OAUTH_CLIENT_SECRET`, `GSCC_OAUTH_REFRESH_TOKEN`, and optional `GSCC_OAUTH_TOKEN_URL` for refresh-token OAuth
 
 OAuth variables can be supplied directly in the process environment or with `--env-file <path>`. The dotenv parser accepts `KEY=value`, optional `export`, single- or double-quoted values, comments, and blank lines. For OAuth fields, precedence is direct environment, then `--env-file`, then nested `oauth` JSON values, then flat Google authorized-user JSON values. A direct environment value always wins over a dotenv value.
 
 ### Authorize with `auth login`
 
-`google-search-console auth login` runs an OAuth authorization-code flow with PKCE and requests exactly the `https://www.googleapis.com/auth/webmasters` scope by default. It saves the resulting refresh credentials to the selected credential profile. Use `--onboarding-scope` when the profile will run domain onboarding; this additionally requests `https://www.googleapis.com/auth/siteverification.verify_only`. Without `--profile`, it uses the implicit `default` profile. A desktop OAuth client ID is required; pass it with `--client-id`, `GOOGLE_SEARCH_CONSOLE_OAUTH_CLIENT_ID`, an env file, or an existing credentials file. A desktop client secret is optional because desktop clients may be public; if supplied, use `--client-secret`, `GOOGLE_SEARCH_CONSOLE_OAUTH_CLIENT_SECRET`, an env file, or an existing credentials file. PKCE is used with or without a secret.
+`gscc auth login` runs an OAuth authorization-code flow with PKCE and requests exactly the `https://www.googleapis.com/auth/webmasters` scope by default. It saves the resulting refresh credentials to the selected credential profile. Use `--onboarding-scope` when the profile will run domain onboarding; this additionally requests `https://www.googleapis.com/auth/siteverification.verify_only`. Without `--profile`, it uses the implicit `default` profile. A desktop OAuth client ID is required; pass it with `--client-id`, `GSCC_OAUTH_CLIENT_ID`, an env file, or an existing credentials file. A desktop client secret is optional because desktop clients may be public; if supplied, use `--client-secret`, `GSCC_OAUTH_CLIENT_SECRET`, an env file, or an existing credentials file. PKCE is used with or without a secret.
 
 In normal mode, the command starts a loopback listener on `127.0.0.1`, opens Google's authorization page with the platform browser launcher, and waits for the callback. It does not read stdin:
 
 ```bash
-export GOOGLE_SEARCH_CONSOLE_OAUTH_CLIENT_ID="your-desktop-client-id"
-google-search-console auth login --profile contentoren --onboarding-scope
+export GSCC_OAUTH_CLIENT_ID="your-desktop-client-id"
+gscc auth login --profile contentoren --onboarding-scope
 ```
 
 On success, JSON is written to stdout:
 
 ```json
-{"success":true,"data":{"credentialsFile":"/home/me/.config/google-search-console/credentials.json","status":"authorized"}}
+{"success":true,"data":{"credentialsFile":"/home/me/.config/gscc/credentials.json","status":"authorized"}}
 ```
 
 By default, `auth login` runs headlessly and prints human-readable instructions with the authorization URL:
 
 ```bash
-google-search-console auth login --onboarding-scope --profile contentoren
+gscc auth login --onboarding-scope --profile contentoren
 ```
 
 The output includes the full authorization URL. Open it in any browser; after authorization, Google will show a failed loopback redirect. Copy the complete URL from the address bar, including its query string, and paste it as the callback URL argument in the emitted completion command:
 
 ```bash
-google-search-console auth login --profile contentoren 'PASTE_COMPLETE_LOOPBACK_REDIRECT_URL'
+gscc auth login --profile contentoren 'PASTE_COMPLETE_LOOPBACK_REDIRECT_URL'
 ```
 
 The callback URL contains the authorization code and state; treat it as sensitive and do not publish it. A successful completion prints `{"status":"authorized"}` JSON. The authorization grant must resolve to the requested scope set (Webmasters by default, or Webmasters plus `siteverification.verify_only` with `--onboarding-scope`); credentials are not saved when the callback reports a different scope or the token response omits or differs from it.
@@ -140,22 +140,22 @@ Use `--browser` on graphical desktop environments to open your default browser a
 The CLI uses one profile for each normal command. Omit `--profile` to use `default`, or select a named profile with `--profile <name>`:
 
 ```bash
-google-search-console auth login --profile work
-google-search-console sites list --profile work
+gscc auth login --profile work
+gscc sites list --profile work
 ```
 
 Profile names are 1–64 characters, start with a letter or number, and may contain only letters, numbers, `.`, `_`, and `-`. They cannot contain path separators or other path-like values.
 
 The exact profile storage paths are:
 
-- `default` credentials: `$HOME/.config/google-search-console/credentials.json`
-- named credentials: `$HOME/.config/google-search-console/profiles/<name>/credentials.json`
-- `default` pending OAuth state: `$HOME/.config/google-search-console/.oauth-pending.json`
-- named pending OAuth state: `$HOME/.config/google-search-console/profiles/<name>/.oauth-pending.json`
+- `default` credentials: `$HOME/.config/gscc/credentials.json`
+- named credentials: `$HOME/.config/gscc/profiles/<name>/credentials.json`
+- `default` pending OAuth state: `$HOME/.config/gscc/.oauth-pending.json`
+- named pending OAuth state: `$HOME/.config/gscc/profiles/<name>/.oauth-pending.json`
 
 On Windows, `$HOME` means `%USERPROFILE%` when `HOME` is not set. OAuth credential and pending-state files are written with mode `600`, and their containing directories with mode `700` where supported.
 
-The existing `credentials.json` behavior remains compatible. For `auth login`, `--credentials-file <path>` takes precedence over `GOOGLE_SEARCH_CONSOLE_CREDENTIALS_FILE`, which takes precedence over the profile-derived path. The explicit path is also used by the generated callback completion command. Set `GOOGLE_SEARCH_CONSOLE_CREDENTIALS_FILE` as a direct environment variable to use a different JSON file for other CLI commands as well; `--env-file` does not select the credentials-file path. A missing implicit `default` file is allowed when credentials are supplied by flags or environment variables; regular commands require a readable valid credentials file for a selected named profile, while `auth login` can create a missing profile file. The file may contain these keys:
+The existing `credentials.json` behavior remains compatible. For `auth login`, `--credentials-file <path>` takes precedence over `GSCC_CREDENTIALS_FILE`, which takes precedence over the profile-derived path. The explicit path is also used by the generated callback completion command. Set `GSCC_CREDENTIALS_FILE` as a direct environment variable to use a different JSON file for other CLI commands as well; `--env-file` does not select the credentials-file path. A missing implicit `default` file is allowed when credentials are supplied by flags or environment variables; regular commands require a readable valid credentials file for a selected named profile, while `auth login` can create a missing profile file. The file may contain these keys:
 
 ```json
 {
@@ -195,7 +195,7 @@ or Google's authorized-user field names at the file root:
 Only `sites list` supports explicit aggregation across profiles:
 
 ```bash
-google-search-console sites list --all-profiles
+gscc sites list --all-profiles
 ```
 
 This discovers `default` (when its credentials file exists) and named profile directories, queries them in default-first then alphabetical order, and adds `profile` to every returned `siteEntry` while retaining each API response's `siteUrl` and `permissionLevel`. For example, successful JSON is emitted on one line in this shape:
@@ -204,7 +204,7 @@ This discovers `default` (when its credentials file exists) and named profile di
 {"success":true,"data":{"siteEntry":[{"siteUrl":"sc-domain:example.com","permissionLevel":"siteOwner","profile":"default"},{"siteUrl":"https://example.net/","permissionLevel":"siteFullUser","profile":"work"}]}}
 ```
 
-`--all-profiles` cannot be combined with `--profile` or `GOOGLE_SEARCH_CONSOLE_CREDENTIALS_FILE`. It fails if no profiles are configured or if any profile cannot be loaded or queried. Without `--all-profiles`, `sites list` keeps its existing response shape and uses exactly one profile; for example, `google-search-console sites list --profile work` still emits `{"success":true,"data":{"siteEntry":[{"siteUrl":"https://example.net/","permissionLevel":"siteFullUser"}]}}` without adding a `profile` property.
+`--all-profiles` cannot be combined with `--profile` or `GSCC_CREDENTIALS_FILE`. It fails if no profiles are configured or if any profile cannot be loaded or queried. Without `--all-profiles`, `sites list` keeps its existing response shape and uses exactly one profile; for example, `gscc sites list --profile work` still emits `{"success":true,"data":{"siteEntry":[{"siteUrl":"https://example.net/","permissionLevel":"siteFullUser"}]}}` without adding a `profile` property.
 
 ### Domain onboarding
 
@@ -212,7 +212,7 @@ This discovers `default` (when its credentials file exists) and named profile di
 
 ```bash
 export CLOUDFLARE_API_TOKEN="your-cloudflare-api-token"
-google-search-console sites onboard eventoren.de --profile contentoren
+gscc sites onboard eventoren.de --profile contentoren
 ```
 
 The command performs live Cloudflare and Google mutations. First authorize the profile with `auth login --onboarding-scope`; existing profiles authorized without that opt-in retain their existing scope behavior.
@@ -223,12 +223,12 @@ The same onboarding operation is available from TypeScript:
 import {
   googleSearchConsoleClientCreate,
   googleSearchConsoleDomainOnboard,
-} from "@adaptive-ds/google-search-console-client"
+} from "@adaptive-ds/gscc"
 
 const clientResult = googleSearchConsoleClientCreate({
   oauth: {
-    clientId: process.env.GOOGLE_SEARCH_CONSOLE_OAUTH_CLIENT_ID!,
-    refreshToken: process.env.GOOGLE_SEARCH_CONSOLE_OAUTH_REFRESH_TOKEN!,
+    clientId: process.env.GSCC_OAUTH_CLIENT_ID!,
+    refreshToken: process.env.GSCC_OAUTH_REFRESH_TOKEN!,
   },
 })
 if (!clientResult.success) throw new Error(clientResult.errorMessage)
@@ -257,7 +257,7 @@ from pathlib import Path
 
 client_secrets_path = Path("/secure/path/client-secret.json")
 refresh_token_path = Path("/secure/path/refresh-token.txt")
-output_path = Path.home() / ".config/google-search-console/credentials.json"
+output_path = Path.home() / ".config/gscc/credentials.json"
 
 installed = json.loads(client_secrets_path.read_text())["installed"]
 refresh_token = refresh_token_path.read_text().strip()
@@ -281,25 +281,25 @@ PY
 
 Replace only the path placeholders; never paste credential values into the script. Verify the resulting file has mode `600`, then remove temporary copies when no longer needed. The default file is suitable for the CLI; the library itself receives the `oauth` object directly and does not read this file.
 
-`--env-file` is separate from the credentials JSON file: it parses dotenv-style `KEY=value` entries for environment-variable configuration and does not select or replace the JSON file. `GOOGLE_SEARCH_CONSOLE_CREDENTIALS_FILE` must be set as a direct environment variable to override the JSON file location.
+`--env-file` is separate from the credentials JSON file: it parses dotenv-style `KEY=value` entries for environment-variable configuration and does not select or replace the JSON file. `GSCC_CREDENTIALS_FILE` must be set as a direct environment variable to override the JSON file location.
 
 Commands:
 
 ```text
-google-search-console sites list
-google-search-console sites get <site-url>
-google-search-console sites add <site-url>
-google-search-console sites delete <site-url>
-google-search-console sites onboard <domain> --profile <name>
-google-search-console sitemaps list <site-url> [sitemap-index]
-google-search-console sitemaps get <site-url> <sitemap-url>
-google-search-console sitemaps submit <site-url> <sitemap-url>
-google-search-console sitemaps delete <site-url> <sitemap-url>
-google-search-console search-analytics query <site-url> <start-date> <end-date>
-google-search-console url-inspection inspect <inspection-url> <site-url>
-google-search-console mobile-friendly-test run <url>
-google-search-console auth login [--agent] [--browser] [--client-id client-id] [--client-secret client-secret] [--credentials-file path] [--env-file path] [--onboarding-scope] [--profile name] [<callback-url>]
-google-search-console sites list --all-profiles
+gscc sites list
+gscc sites get <site-url>
+gscc sites add <site-url>
+gscc sites delete <site-url>
+gscc sites onboard <domain> --profile <name>
+gscc sitemaps list <site-url> [sitemap-index]
+gscc sitemaps get <site-url> <sitemap-url>
+gscc sitemaps submit <site-url> <sitemap-url>
+gscc sitemaps delete <site-url> <sitemap-url>
+gscc search-analytics query <site-url> <start-date> <end-date>
+gscc url-inspection inspect <inspection-url> <site-url>
+gscc mobile-friendly-test run <url>
+gscc auth login [--agent] [--browser] [--client-id client-id] [--client-secret client-secret] [--credentials-file path] [--env-file path] [--onboarding-scope] [--profile name] [<callback-url>]
+gscc sites list --all-profiles
 ```
 
 Use `--help` on the executable or command for all optional flags. Successful results are JSON on stdout; `ResultErr` values are JSON on stderr and exit with status `1`.
@@ -335,7 +335,7 @@ import {
   searchAnalyticsQueryRequestSchema,
   type SearchAnalyticsQueryRequestInput,
   type SearchAnalyticsQueryRequest,
-} from "@adaptive-ds/google-search-console-client/searchAnalytics"
+} from "@adaptive-ds/gscc/searchAnalytics"
 
 const request: SearchAnalyticsQueryRequestInput = {
   siteUrl: "https://example.com/",
@@ -375,7 +375,7 @@ import * as v from "valibot"
 import {
   sitesListResponseSchema,
   type SitesListResponse,
-} from "@adaptive-ds/google-search-console-client/sites"
+} from "@adaptive-ds/gscc/sites"
 
 const response: SitesListResponse = {
   siteEntry: [{ siteUrl: "sc-domain:example.com", permissionLevel: "siteOwner" }],
@@ -387,7 +387,7 @@ const emptyResponse: SitesListResponse = {}
 Search Analytics rows always contain clicks, impressions, and CTR. `keys` is optional: it is omitted for a dimensionless query, and otherwise follows the requested dimension order. `position` is optional because Discover and Google News reports may omit it. Response metadata uses camelCase fields:
 
 ```typescript
-import type { SearchAnalyticsQueryResponse } from "@adaptive-ds/google-search-console-client/searchAnalytics"
+import type { SearchAnalyticsQueryResponse } from "@adaptive-ds/gscc/searchAnalytics"
 
 const analyticsResponse: SearchAnalyticsQueryResponse = {
   rows: [

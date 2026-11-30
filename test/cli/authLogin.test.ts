@@ -20,8 +20,8 @@ describe("Google Search Console OAuth login command", () => {
       success: true,
       data:
         "USAGE\n" +
-        "  google-search-console auth login [--agent] [--browser] [--client-id client-id] [--client-secret client-secret] [--credentials-file path] [--env-file path] [--onboarding-scope] [--profile name] [<callback-url>]\n" +
-        "  google-search-console auth login --help\n" +
+        "  gscc auth login [--agent] [--browser] [--client-id client-id] [--client-secret client-secret] [--credentials-file path] [--env-file path] [--onboarding-scope] [--profile name] [<callback-url>]\n" +
+        "  gscc auth login --help\n" +
         "\n" +
         "Authorize Search Console with OAuth\n" +
         "\n" +
@@ -42,7 +42,7 @@ describe("Google Search Console OAuth login command", () => {
   })
 
   it("requests both OAuth scopes and validates the onboarding grant when opted in", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "google-search-console-cli-login-"))
+    const directory = await mkdtemp(join(tmpdir(), "gscc-cli-login-"))
     const tokenUrl = "https://oauth.example.test/token"
     const originalFetch = globalThis.fetch
     globalThis.fetch = (async (_input, _init) =>
@@ -56,7 +56,7 @@ describe("Google Search Console OAuth login command", () => {
     try {
       const agentResult = await googleSearchConsoleCliRunResult(
         ["auth", "login", "--agent", "--onboarding-scope", "--client-id", "client-id"],
-        { HOME: directory, GOOGLE_SEARCH_CONSOLE_OAUTH_TOKEN_URL: tokenUrl },
+        { HOME: directory, GSCC_OAUTH_TOKEN_URL: tokenUrl },
       )
       const agentOutput = JSON.parse(agentResult.stdout)
       const authorizationUrl = new URL(agentOutput.data.authorizationUrl)
@@ -82,7 +82,7 @@ describe("Google Search Console OAuth login command", () => {
   })
 
   it("returns an agent handoff without printing secrets or opening a browser", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "google-search-console-cli-login-"))
+    const directory = await mkdtemp(join(tmpdir(), "gscc-cli-login-"))
     const credentialsFile = join(directory, "credentials.json")
     const clientSecret = "client-secret-that-must-not-leak"
 
@@ -124,8 +124,8 @@ describe("Google Search Console OAuth login command", () => {
   })
 
   it("uses the default credentials path consistently in the agent handoff", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "google-search-console-cli-login-"))
-    const credentialsFile = join(directory, ".config/google-search-console/credentials.json")
+    const directory = await mkdtemp(join(tmpdir(), "gscc-cli-login-"))
+    const credentialsFile = join(directory, ".config/gscc/credentials.json")
 
     try {
       const result = await googleSearchConsoleCliRunResult(["auth", "login", "--agent", "--client-id", "client-id"], {
@@ -134,10 +134,8 @@ describe("Google Search Console OAuth login command", () => {
       expect(result.exitCode).toBe(0)
       const output = JSON.parse(result.stdout)
       expect(output.data.credentialsFile).toBe(credentialsFile)
-      expect(output.data.pendingStateFile).toBe(join(directory, ".config/google-search-console/.oauth-pending.json"))
-      expect(output.data.completionCommand).toBe(
-        "google-search-console auth login 'PASTE_COMPLETE_LOOPBACK_REDIRECT_URL'",
-      )
+      expect(output.data.pendingStateFile).toBe(join(directory, ".config/gscc/.oauth-pending.json"))
+      expect(output.data.completionCommand).toBe("gscc auth login 'PASTE_COMPLETE_LOOPBACK_REDIRECT_URL'")
       expect(output.data.profile).toBe("default")
     } finally {
       await rm(directory, { force: true, recursive: true })
@@ -145,7 +143,7 @@ describe("Google Search Console OAuth login command", () => {
   })
 
   it("prints a human-readable headless handoff by default with a pinned bunx completion command", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "google-search-console-cli-login-"))
+    const directory = await mkdtemp(join(tmpdir(), "gscc-cli-login-"))
     const credentialsFile = join(directory, "credentials' file.json")
 
     try {
@@ -172,7 +170,7 @@ describe("Google Search Console OAuth login command", () => {
       expect(handoff).toContain("Open this authorization URL in a browser:\nhttps://accounts.google.com/")
       expect(handoff).toContain("Copy the complete redirect URL from the address bar, including its query string.")
       expect(handoff).toContain(
-        `bunx --package @adaptive-ds/google-search-console-client@${packageVersion} google-search-console auth login --credentials-file '${credentialsFile.replaceAll("'", "'\\''")}' --profile 'work' 'PASTE_COMPLETE_LOOPBACK_REDIRECT_URL'`,
+        `bunx --package @adaptive-ds/gscc@${packageVersion} gscc auth login --credentials-file '${credentialsFile.replaceAll("'", "'\\''")}' --profile 'work' 'PASTE_COMPLETE_LOOPBACK_REDIRECT_URL'`,
       )
       expect(handoff).toContain("scope=")
     } finally {
@@ -181,9 +179,9 @@ describe("Google Search Console OAuth login command", () => {
   })
 
   it("completes the default OAuth profile without an explicit profile flag", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "google-search-console-cli-login-"))
-    const credentialsFile = join(directory, ".config/google-search-console/credentials.json")
-    const pendingStateFile = join(directory, ".config/google-search-console/.oauth-pending.json")
+    const directory = await mkdtemp(join(tmpdir(), "gscc-cli-login-"))
+    const credentialsFile = join(directory, ".config/gscc/credentials.json")
+    const pendingStateFile = join(directory, ".config/gscc/.oauth-pending.json")
     const tokenUrl = "https://oauth.example.test/token"
     const originalFetch = globalThis.fetch
     globalThis.fetch = (async (_input, _init) =>
@@ -197,7 +195,7 @@ describe("Google Search Console OAuth login command", () => {
     try {
       const agentResult = await googleSearchConsoleCliRunResult(
         ["auth", "login", "--agent", "--client-id", "client-id"],
-        { HOME: directory, GOOGLE_SEARCH_CONSOLE_OAUTH_TOKEN_URL: tokenUrl },
+        { HOME: directory, GSCC_OAUTH_TOKEN_URL: tokenUrl },
       )
       const agentOutput = JSON.parse(agentResult.stdout)
       expect(agentOutput.data.credentialsFile).toBe(credentialsFile)
@@ -232,7 +230,7 @@ describe("Google Search Console OAuth login command", () => {
   })
 
   it("completes OAuth with the legacy explicit credentials-file path", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "google-search-console-cli-login-"))
+    const directory = await mkdtemp(join(tmpdir(), "gscc-cli-login-"))
     const credentialsFile = join(directory, "legacy-credentials.json")
     const tokenUrl = "https://oauth.example.test/token"
     await writeFile(credentialsFile, JSON.stringify({ client_id: "client-id" }))
@@ -248,7 +246,7 @@ describe("Google Search Console OAuth login command", () => {
     try {
       const agentResult = await googleSearchConsoleCliRunResult(
         ["auth", "login", "--agent", "--credentials-file", credentialsFile],
-        { GOOGLE_SEARCH_CONSOLE_OAUTH_TOKEN_URL: tokenUrl },
+        { GSCC_OAUTH_TOKEN_URL: tokenUrl },
       )
       const agentOutput = JSON.parse(agentResult.stdout)
       expect(agentOutput.data.credentialsFile).toBe(credentialsFile)
@@ -283,7 +281,7 @@ describe("Google Search Console OAuth login command", () => {
   })
 
   it("uses the credentials flag before the credentials environment path and client config", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "google-search-console-cli-login-"))
+    const directory = await mkdtemp(join(tmpdir(), "gscc-cli-login-"))
     const credentialsFile = join(directory, "flag-credentials.json")
     const environmentCredentialsFile = join(directory, "environment-credentials.json")
     await writeFile(credentialsFile, JSON.stringify({ client_id: "flag-client-id" }))
@@ -292,7 +290,7 @@ describe("Google Search Console OAuth login command", () => {
     try {
       const result = await googleSearchConsoleCliRunResult(
         ["auth", "login", "--agent", "--credentials-file", credentialsFile],
-        { GOOGLE_SEARCH_CONSOLE_CREDENTIALS_FILE: environmentCredentialsFile },
+        { GSCC_CREDENTIALS_FILE: environmentCredentialsFile },
       )
       expect(result.exitCode).toBe(0)
       const output = JSON.parse(result.stdout)
@@ -305,7 +303,7 @@ describe("Google Search Console OAuth login command", () => {
   })
 
   it("rejects path-like profiles before creating OAuth pending state", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "google-search-console-cli-login-"))
+    const directory = await mkdtemp(join(tmpdir(), "gscc-cli-login-"))
     const credentialsFile = join(directory, "credentials.json")
 
     try {
@@ -336,8 +334,8 @@ describe("Google Search Console OAuth login command", () => {
   })
 
   it("completes an agent handoff from a later callback URL", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "google-search-console-cli-login-"))
-    const credentialsFile = join(directory, ".config/google-search-console/profiles/work/credentials.json")
+    const directory = await mkdtemp(join(tmpdir(), "gscc-cli-login-"))
+    const credentialsFile = join(directory, ".config/gscc/profiles/work/credentials.json")
     const tokenUrl = "https://oauth.example.test/token"
     const originalFetch = globalThis.fetch
     let requestBody = ""
@@ -356,7 +354,7 @@ describe("Google Search Console OAuth login command", () => {
     try {
       const agentResult = await googleSearchConsoleCliRunResult(
         ["auth", "login", "--agent", "--client-id", "client-id", "--profile", "work"],
-        { HOME: directory, GOOGLE_SEARCH_CONSOLE_OAUTH_TOKEN_URL: tokenUrl },
+        { HOME: directory, GSCC_OAUTH_TOKEN_URL: tokenUrl },
       )
       const agentOutput = JSON.parse(agentResult.stdout)
       expect(agentOutput.data.profile).toBe("work")
@@ -390,7 +388,7 @@ describe("Google Search Console OAuth login command", () => {
         token_uri: tokenUrl,
       })
       expect((await stat(credentialsFile)).mode & 0o777).toBe(0o600)
-      expect((await stat(join(directory, ".config/google-search-console/profiles/work"))).mode & 0o777).toBe(0o700)
+      expect((await stat(join(directory, ".config/gscc/profiles/work"))).mode & 0o777).toBe(0o700)
     } finally {
       globalThis.fetch = originalFetch
       await rm(directory, { force: true, recursive: true })
@@ -400,9 +398,9 @@ describe("Google Search Console OAuth login command", () => {
   it("completes the normal browser flow through the loopback callback when --browser is set", async () => {
     if (process.platform !== "linux") return
 
-    const directory = await mkdtemp(join(tmpdir(), "google-search-console-cli-login-"))
+    const directory = await mkdtemp(join(tmpdir(), "gscc-cli-login-"))
     const browserDirectory = join(directory, "bin")
-    const credentialsFile = join(directory, ".config/google-search-console/profiles/work/credentials.json")
+    const credentialsFile = join(directory, ".config/gscc/profiles/work/credentials.json")
     const tokenUrl = "https://oauth.example.test/token"
     await mkdir(browserDirectory, { recursive: true })
     await writeFile(
@@ -439,7 +437,7 @@ if (!response.ok) process.exit(1)`,
     try {
       const result = await googleSearchConsoleCliRunResult(
         ["auth", "login", "--browser", "--client-id", "client-id", "--profile", "work"],
-        { HOME: directory, PATH: browserDirectory, GOOGLE_SEARCH_CONSOLE_OAUTH_TOKEN_URL: tokenUrl },
+        { HOME: directory, PATH: browserDirectory, GSCC_OAUTH_TOKEN_URL: tokenUrl },
       )
       expect(result.exitCode).toBe(0)
       expect(result.stderr).toBe("")
@@ -465,7 +463,7 @@ if (!response.ok) process.exit(1)`,
   })
 
   it("rejects incompatible agent and callback URL arguments", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "google-search-console-cli-login-"))
+    const directory = await mkdtemp(join(tmpdir(), "gscc-cli-login-"))
     const credentialsFile = join(directory, "credentials.json")
 
     try {
@@ -486,7 +484,7 @@ if (!response.ok) process.exit(1)`,
   })
 
   it("rejects incompatible browser and callback URL arguments", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "google-search-console-cli-login-"))
+    const directory = await mkdtemp(join(tmpdir(), "gscc-cli-login-"))
     const credentialsFile = join(directory, "credentials.json")
 
     try {
@@ -509,7 +507,7 @@ if (!response.ok) process.exit(1)`,
   it("returns a resumable handoff when browser launch fails", async () => {
     if (process.platform !== "linux") return
 
-    const directory = await mkdtemp(join(tmpdir(), "google-search-console-cli-login-"))
+    const directory = await mkdtemp(join(tmpdir(), "gscc-cli-login-"))
     const browserDirectory = join(directory, "bin")
     const credentialsFile = join(directory, "credentials.json")
     await mkdir(browserDirectory, { recursive: true })
@@ -534,7 +532,7 @@ if (!response.ok) process.exit(1)`,
   })
 
   it("automatically discovers client ID from GOOGLE_AUTOMATION_CLIENT_KEY", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "google-search-console-cli-login-"))
+    const directory = await mkdtemp(join(tmpdir(), "gscc-cli-login-"))
 
     try {
       const result = await googleSearchConsoleCliRunResult(["auth", "login", "--agent"], {
@@ -553,8 +551,8 @@ if (!response.ok) process.exit(1)`,
   })
 
   it("automatically discovers client ID from default credentials.json for a new named profile", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "google-search-console-cli-login-"))
-    const configDir = join(directory, ".config/google-search-console")
+    const directory = await mkdtemp(join(tmpdir(), "gscc-cli-login-"))
+    const configDir = join(directory, ".config/gscc")
     await mkdir(configDir, { recursive: true, mode: 0o700 })
     await writeFile(
       join(configDir, "credentials.json"),
@@ -577,8 +575,8 @@ if (!response.ok) process.exit(1)`,
   })
 
   it("automatically discovers client ID across existing profiles when default credentials do not exist", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "google-search-console-cli-login-"))
-    const profileDir = join(directory, ".config/google-search-console/profiles/existing-profile")
+    const directory = await mkdtemp(join(tmpdir(), "gscc-cli-login-"))
+    const profileDir = join(directory, ".config/gscc/profiles/existing-profile")
     await mkdir(profileDir, { recursive: true, mode: 0o700 })
     await writeFile(
       join(profileDir, "credentials.json"),

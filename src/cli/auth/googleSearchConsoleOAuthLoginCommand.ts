@@ -474,7 +474,7 @@ function googleSearchConsoleOAuthLoginCompletionCommandCreate(
     ? ` --credentials-file ${googleSearchConsoleOAuthLoginShellQuote(credentialsFile)}`
     : ""
   const profileFlag = profile !== "default" ? ` --profile ${googleSearchConsoleOAuthLoginShellQuote(profile)}` : ""
-  return `google-search-console auth login${fileFlag}${profileFlag} 'PASTE_COMPLETE_LOOPBACK_REDIRECT_URL'`
+  return `gscc auth login${fileFlag}${profileFlag} 'PASTE_COMPLETE_LOOPBACK_REDIRECT_URL'`
 }
 
 function googleSearchConsoleOAuthLoginHeadlessCompletionCommandCreate(
@@ -486,7 +486,7 @@ function googleSearchConsoleOAuthLoginHeadlessCompletionCommandCreate(
     ? ` --credentials-file ${googleSearchConsoleOAuthLoginShellQuote(credentialsFile)}`
     : ""
   const profileFlag = profile !== "default" ? ` --profile ${googleSearchConsoleOAuthLoginShellQuote(profile)}` : ""
-  return `bunx --package @adaptive-ds/google-search-console-client@${packageVersion} google-search-console auth login${fileFlag}${profileFlag} 'PASTE_COMPLETE_LOOPBACK_REDIRECT_URL'`
+  return `bunx --package @adaptive-ds/gscc@${packageVersion} gscc auth login${fileFlag}${profileFlag} 'PASTE_COMPLETE_LOOPBACK_REDIRECT_URL'`
 }
 
 function googleSearchConsoleOAuthLoginShellQuote(value: string): string {
