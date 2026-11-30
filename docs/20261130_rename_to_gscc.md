@@ -42,4 +42,4 @@ The project name, npm package, binary, GitHub repo, folder, config dir and env v
 - Task 2: done (dev-servers @ 9f05f3f, pushed)
 - Task 3: done (data repo @ 145ef59 + e42ddd8 for SEO command/timer wording; production pulled; applied to david/server)
 - Task 4: done (GitHub repo renamed, remote updated, folder + config dir moved, Pi session headers rewritten, OpenCode DB migrated with backup, T3 project updated). Leftovers to remove once the original session closes: symlink `/adaptive/google-search-console-client` and `~/.pi/agent/sessions/--adaptive-google-search-console-client--` (live session file).
-- Task 5: waiting on the user's OIDC setup
+- Task 5: released v0.6.0 (OIDC publish with provenance); global install swapped locally; `gsc:deploy` ran on all 6 accounts (dev-servers @ db078f15 migrates the legacy config dir and removes the old package); npm deprecation of the old package waits on the user's npm web login (2FA)
