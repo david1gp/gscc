@@ -6,17 +6,17 @@ The project name, npm package, binary, GitHub repo, folder, config dir and env v
 
 ## Decisions
 
-| Item | Old | New |
-|---|---|---|
-| npm package | `@adaptive-ds/google-search-console-client` | `@adaptive-ds/gscc` (next minor: 0.6.0) |
-| CLI binary | `google-search-console` | `gscc` (no old alias) |
-| GitHub repo | `david1gp/google-search-console-client` | `david1gp/gscc` (convention: GitHub under `david1gp`, npm under `@adaptive-ds`) |
-| Local folder | `/adaptive/google-search-console-client` | `/adaptive/gscc` |
-| Config dir | `~/.config/google-search-console` | `~/.config/gscc` (no fallback; migrate existing dirs) |
-| Env vars | `GOOGLE_SEARCH_CONSOLE_*` | `GSCC_*` (e.g. `GSCC_CREDENTIALS_FILE`, `GSCC_OAUTH_CLIENT_ID`, `GSCC_OAUTH_CLIENT_SECRET`) |
-| Old npm package | — | deprecate with "renamed to @adaptive-ds/gscc" after the new package publishes |
+| Item            | Old                                         | New                                                                                         |
+| --------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| npm package     | `@adaptive-ds/google-search-console-client` | `@adaptive-ds/gscc` (next minor: 0.6.0)                                                     |
+| CLI binary      | `google-search-console`                     | `gscc` (no old alias)                                                                       |
+| GitHub repo     | `david1gp/google-search-console-client`     | `david1gp/gscc` (convention: GitHub under `david1gp`, npm under `@adaptive-ds`)             |
+| Local folder    | `/adaptive/google-search-console-client`    | `/adaptive/gscc`                                                                            |
+| Config dir      | `~/.config/google-search-console`           | `~/.config/gscc` (no fallback; migrate existing dirs)                                       |
+| Env vars        | `GOOGLE_SEARCH_CONSOLE_*`                   | `GSCC_*` (e.g. `GSCC_CREDENTIALS_FILE`, `GSCC_OAUTH_CLIENT_ID`, `GSCC_OAUTH_CLIENT_SECRET`) |
+| Old npm package | —                                           | deprecate with "renamed to @adaptive-ds/gscc" after the new package publishes               |
 
-- Keep names that describe the *Google service* (not the client): e.g. dev-servers dir `shared/google-search-console/`, `googleSearchConsoleDeployAccount.sh`, the command `website-seo-google-search-console.md`, porkub `google_search_console_onboard.sh`, the product name "Google Search Console" in prose.
+- Keep names that describe the _Google service_ (not the client): e.g. dev-servers dir `shared/google-search-console/`, `googleSearchConsoleDeployAccount.sh`, the command `website-seo-google-search-console.md`, porkub `google_search_console_onboard.sh`, the product name "Google Search Console" in prose.
 - Release uses the repo's existing flow (`ops/release.sh` → GitHub release → `.github/workflows/publish.yml` with npm OIDC trusted publishing). **Blocked on the user setting up OIDC for `@adaptive-ds/gscc`.** Do not release, publish, deprecate or redeploy until the user confirms.
 - Historical docs in `docs/` (dated plans) may keep old names; update only living docs (README, AGENTS, etc.).
 
