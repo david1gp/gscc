@@ -23,10 +23,7 @@ The library accepts separate credentials for Google's OAuth and API-key authenti
 - `mobileFriendlyApiKey`: API key for Mobile-Friendly Testing. If both Mobile-Friendly credentials are configured, the API key is selected.
 
 ```typescript
-import {
-  googleSearchConsoleClientCreate,
-  searchAnalyticsQuery,
-} from "@adaptive-ds/gscc"
+import { googleSearchConsoleClientCreate, searchAnalyticsQuery } from "@adaptive-ds/gscc"
 
 const clientResult = googleSearchConsoleClientCreate({
   accessToken: process.env.GSCC_ACCESS_TOKEN,
@@ -114,7 +111,7 @@ gscc auth login --profile contentoren --onboarding-scope
 On success, JSON is written to stdout:
 
 ```json
-{"success":true,"data":{"credentialsFile":"/home/me/.config/gscc/credentials.json","status":"authorized"}}
+{ "success": true, "data": { "credentialsFile": "/home/me/.config/gscc/credentials.json", "status": "authorized" } }
 ```
 
 By default, `auth login` runs headlessly and prints human-readable instructions with the authorization URL:
@@ -201,7 +198,15 @@ gscc sites list --all-profiles
 This discovers `default` (when its credentials file exists) and named profile directories, queries them in default-first then alphabetical order, and adds `profile` to every returned `siteEntry` while retaining each API response's `siteUrl` and `permissionLevel`. For example, successful JSON is emitted on one line in this shape:
 
 ```json
-{"success":true,"data":{"siteEntry":[{"siteUrl":"sc-domain:example.com","permissionLevel":"siteOwner","profile":"default"},{"siteUrl":"https://example.net/","permissionLevel":"siteFullUser","profile":"work"}]}}
+{
+  "success": true,
+  "data": {
+    "siteEntry": [
+      { "siteUrl": "sc-domain:example.com", "permissionLevel": "siteOwner", "profile": "default" },
+      { "siteUrl": "https://example.net/", "permissionLevel": "siteFullUser", "profile": "work" }
+    ]
+  }
+}
 ```
 
 `--all-profiles` cannot be combined with `--profile` or `GSCC_CREDENTIALS_FILE`. It fails if no profiles are configured or if any profile cannot be loaded or queried. Without `--all-profiles`, `sites list` keeps its existing response shape and uses exactly one profile; for example, `gscc sites list --profile work` still emits `{"success":true,"data":{"siteEntry":[{"siteUrl":"https://example.net/","permissionLevel":"siteFullUser"}]}}` without adding a `profile` property.
@@ -220,10 +225,7 @@ The command performs live Cloudflare and Google mutations. First authorize the p
 The same onboarding operation is available from TypeScript:
 
 ```typescript
-import {
-  googleSearchConsoleClientCreate,
-  googleSearchConsoleDomainOnboard,
-} from "@adaptive-ds/gscc"
+import { googleSearchConsoleClientCreate, googleSearchConsoleDomainOnboard } from "@adaptive-ds/gscc"
 
 const clientResult = googleSearchConsoleClientCreate({
   oauth: {
@@ -308,14 +310,14 @@ Use `--help` on the executable or command for all optional flags. Successful res
 
 All routes use `https://searchconsole.googleapis.com` by default. Site and sitemap URLs are encoded by the client.
 
-| Library operation | Method and route | Auth |
-| --- | --- | --- |
-| `sitesList`, `siteGet`, `siteAdd`, `siteDelete` | `GET /webmasters/v3/sites`, `GET/PUT/DELETE /webmasters/v3/sites/{siteUrl}` | OAuth |
-| `sitemapsList` | `GET /webmasters/v3/sites/{siteUrl}/sitemaps` (`sitemapIndex` is optional) | OAuth |
-| `sitemapGet`, `sitemapSubmit`, `sitemapDelete` | `GET/PUT/DELETE /webmasters/v3/sites/{siteUrl}/sitemaps/{feedpath}` | OAuth |
-| `searchAnalyticsQuery` | `POST /webmasters/v3/sites/{siteUrl}/searchAnalytics/query` | OAuth |
-| `urlInspectionIndexInspect` | `POST /v1/urlInspection/index:inspect` | OAuth |
-| `mobileFriendlyTestRun` | `POST /v1/urlTestingTools/mobileFriendlyTest:run` (or `?key={apiKey}`) | OAuth or API key |
+| Library operation                               | Method and route                                                            | Auth             |
+| ----------------------------------------------- | --------------------------------------------------------------------------- | ---------------- |
+| `sitesList`, `siteGet`, `siteAdd`, `siteDelete` | `GET /webmasters/v3/sites`, `GET/PUT/DELETE /webmasters/v3/sites/{siteUrl}` | OAuth            |
+| `sitemapsList`                                  | `GET /webmasters/v3/sites/{siteUrl}/sitemaps` (`sitemapIndex` is optional)  | OAuth            |
+| `sitemapGet`, `sitemapSubmit`, `sitemapDelete`  | `GET/PUT/DELETE /webmasters/v3/sites/{siteUrl}/sitemaps/{feedpath}`         | OAuth            |
+| `searchAnalyticsQuery`                          | `POST /webmasters/v3/sites/{siteUrl}/searchAnalytics/query`                 | OAuth            |
+| `urlInspectionIndexInspect`                     | `POST /v1/urlInspection/index:inspect`                                      | OAuth            |
+| `mobileFriendlyTestRun`                         | `POST /v1/urlTestingTools/mobileFriendlyTest:run` (or `?key={apiKey}`)      | OAuth or API key |
 
 The root module exports the client, endpoint functions, schemas, and derived types. Endpoint-specific modules are also available under `sites/`, `sitemaps/`, `searchAnalytics/`, `urlInspection/`, and `mobileFriendlyTest/`.
 
@@ -372,10 +374,7 @@ The Sites response contains `siteEntry` values with the property URL and permiss
 
 ```typescript
 import * as v from "valibot"
-import {
-  sitesListResponseSchema,
-  type SitesListResponse,
-} from "@adaptive-ds/gscc/sites"
+import { sitesListResponseSchema, type SitesListResponse } from "@adaptive-ds/gscc/sites"
 
 const response: SitesListResponse = {
   siteEntry: [{ siteUrl: "sc-domain:example.com", permissionLevel: "siteOwner" }],
@@ -390,9 +389,7 @@ Search Analytics rows always contain clicks, impressions, and CTR. `keys` is opt
 import type { SearchAnalyticsQueryResponse } from "@adaptive-ds/gscc/searchAnalytics"
 
 const analyticsResponse: SearchAnalyticsQueryResponse = {
-  rows: [
-    { keys: ["shoes", "US"], clicks: 12, impressions: 240, ctr: 0.05, position: 3.2 },
-  ],
+  rows: [{ keys: ["shoes", "US"], clicks: 12, impressions: 240, ctr: 0.05, position: 3.2 }],
   responseAggregationType: "byPage",
   metadata: {
     firstIncompleteDate: "2026-08-14",
