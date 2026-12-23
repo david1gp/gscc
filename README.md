@@ -409,7 +409,8 @@ const noDataResponse: SearchAnalyticsQueryResponse = {}
 
 ## Development
 
-- `bun run format` - Format source and tests with Biome
+- `bun run format` - Format source and tests with `bun fmt`
+- `bun run lint` - Lint with `bun lint`
 - `bun check` - Type-check source and tests
 - `bun run test` - Build and run tests
 - `bun run build` - Compile declarations and ESM output to `dist/`
