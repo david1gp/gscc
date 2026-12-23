@@ -1,4 +1,1 @@
-export {
-  searchAnalyticsQueryCommand,
-  searchAnalyticsRouteMap,
-} from "./searchAnalytics/index.js"
+export { searchAnalyticsQueryCommand, searchAnalyticsRouteMap } from "./searchAnalytics/index.js"

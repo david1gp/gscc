@@ -11,10 +11,7 @@ export {
   type UrlInspectionIndexInspectResponse,
   urlInspectionIndexInspectResponseSchema,
 } from "./urlInspectionIndexInspectResponseSchema.js"
-export {
-  type UrlInspectionItem,
-  urlInspectionItemSchema,
-} from "./urlInspectionItemSchema.js"
+export { type UrlInspectionItem, urlInspectionItemSchema } from "./urlInspectionItemSchema.js"
 export {
   type UrlInspectionMobileUsabilityInspectionResult,
   urlInspectionMobileUsabilityInspectionResultSchema,
@@ -23,10 +20,7 @@ export {
   type UrlInspectionMobileUsabilityIssue,
   urlInspectionMobileUsabilityIssueSchema,
 } from "./urlInspectionMobileUsabilityIssueSchema.js"
-export {
-  type UrlInspectionResult,
-  urlInspectionResultSchema,
-} from "./urlInspectionResultSchema.js"
+export { type UrlInspectionResult, urlInspectionResultSchema } from "./urlInspectionResultSchema.js"
 export {
   type UrlInspectionRichResultsDetectedItems,
   urlInspectionRichResultsDetectedItemsSchema,

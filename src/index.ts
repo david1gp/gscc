@@ -41,14 +41,8 @@ export {
   googleSearchConsoleCliRouteMap,
   googleSearchConsoleCliRun,
 } from "./cli/index.js"
-export {
-  mobileFriendlyTestRouteMap,
-  mobileFriendlyTestRunCommand,
-} from "./cli/mobileFriendlyTest/index.js"
-export {
-  searchAnalyticsQueryCommand,
-  searchAnalyticsRouteMap,
-} from "./cli/searchAnalytics/index.js"
+export { mobileFriendlyTestRouteMap, mobileFriendlyTestRunCommand } from "./cli/mobileFriendlyTest/index.js"
+export { searchAnalyticsQueryCommand, searchAnalyticsRouteMap } from "./cli/searchAnalytics/index.js"
 export {
   sitemapDeleteCommand,
   sitemapGetCommand,
@@ -64,10 +58,7 @@ export {
   sitesListCommand,
   sitesRouteMap,
 } from "./cli/sites/index.js"
-export {
-  urlInspectionIndexInspectCommand,
-  urlInspectionRouteMap,
-} from "./cli/urlInspection/index.js"
+export { urlInspectionIndexInspectCommand, urlInspectionRouteMap } from "./cli/urlInspection/index.js"
 export {
   cloudflareDnsTxtEnsure,
   cloudflareZoneFindByDomain,
@@ -77,10 +68,7 @@ export {
   googleSiteVerificationInsert,
   googleSiteVerificationTokenGet,
 } from "./domainOnboarding/index.js"
-export {
-  type GoogleSearchConsoleClient,
-  googleSearchConsoleClientCreate,
-} from "./googleSearchConsoleClientCreate.js"
+export { type GoogleSearchConsoleClient, googleSearchConsoleClientCreate } from "./googleSearchConsoleClientCreate.js"
 export {
   type GoogleSearchConsoleConfig,
   type GoogleSearchConsoleConfigInput,

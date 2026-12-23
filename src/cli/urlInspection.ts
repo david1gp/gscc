@@ -1,4 +1,1 @@
-export {
-  urlInspectionIndexInspectCommand,
-  urlInspectionRouteMap,
-} from "./urlInspection/index.js"
+export { urlInspectionIndexInspectCommand, urlInspectionRouteMap } from "./urlInspection/index.js"
